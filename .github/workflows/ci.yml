@@ -1,0 +1,35 @@
+name: Build Postgres HA Images
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set Version
+        run: echo "VERSION=${GITHUB_SHA::7}" >> $GITHUB_ENV
+
+      - name: Login to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Build Postgres Image
+        run: docker build -t ghcr.io/${{ github.repository }}/postgres-ha:${VERSION} ./postgres
+
+      - name: Build PgBouncer Image
+        run: docker build -t ghcr.io/${{ github.repository }}/pgbouncer-ha:${VERSION} ./pgbouncer
+
+      - name: Push Postgres Image
+        run: docker push ghcr.io/${{ github.repository }}/postgres-ha:${VERSION}
+
+      - name: Push PgBouncer Image
+        run: docker push ghcr.io/${{ github.repository }}/pgbouncer-ha:${VERSION}
