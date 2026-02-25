@@ -1,4 +1,4 @@
-FROM edoburu/pgbouncer:1.21.0
+FROM edoburu/pgbouncer:latest
 
 LABEL org.opencontainers.image.title="pgbouncer-ha"
 LABEL org.opencontainers.image.version="1.0.0"
